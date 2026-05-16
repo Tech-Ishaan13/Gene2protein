@@ -1,148 +1,103 @@
-# gene2protein-
+# Lactase (LCT) Gene Annotation and Coordinate Mapping
 
-## CYP2E1 Gene Assignment — README
+This project contains the genomic analysis and coordinate mapping results for the human Lactase (**LCT**) gene on Chromosome 2.
 
-| Property | Value |
-|----------|-------|
-| Gene | CYP2E1 |
-| Ensembl ID | ENSG00000130649 |
-| Tissue | Liver |
-| Function | Breaks down toxins and alcohol |
-| Chromosome | 10 (plus strand, +) |
-| Genome build | GRCh38 / hg38 |
-| Ensembl Database | AH119325 (via AnnotationHub, Bioconductor 3.23) |
+## LCT Gene Properties
 
-## Files in This Submission
+| Attribute | Value / Description |
+| :--- | :--- |
+| **Gene Symbol** | LCT (Lactase) |
+| **Ensembl Identifier** | ENSG00000115850 |
+| **Primary Expression Tissue** | Small intestine mucosa |
+| **Biological Role** | Catalyzes the hydrolysis of lactose (milk sugar) into glucose and galactose |
+| **Location** | Chromosome 2: 135,787,850 – 135,837,184 (negative/reverse strand, -) |
+| **Reference Genome** | GRCh38.p13 / hg38 |
+| **Reference Database** | Ensembl Release 109 via AnnotationHub (Bioconductor) |
 
-| # | File | Description |
-|----|------|-------------|
-| 1 | Screenshot_2026-05-19_180402.png | IGV view of CYP2E1 (Task 1) |
-| 2 | CYP2E1_gene_assignment.ipynb | R notebook — transcripts, proteins & mapping (Tasks 2–4) |
-| 3 | CYP2E1_protein_to_genome_map.tsv | Output file with protein-to-genome mappings |
+---
 
-## Task 1 — IGV View (Screenshot_2026-05-19_180402.png)
+## Workspace Directory Structure
 
-IGV was installed locally and loaded with the hg38 human reference genome.
-CYP2E1 was navigated to using the gene name in the search bar.
+| Filename | Description |
+| :--- | :--- |
+| `Screenshot_LCT_IGV.png` | IGV browser view of the LCT gene locus (Task 1) |
+| `LCT_gene_assignment.ipynb` | R script notebook for transcript, protein query, and coordinate translation (Tasks 2–4) |
+| `LCT_protein_to_genome_map.tsv` | Generated TSV output containing amino-acid-to-genomic coordinates (Task 4) |
 
-### What the screenshot shows:
+---
 
-- **Chromosome**: 10
-- **Coordinates visible**: chr10:133,527 kb – 133,540 kb
-- **Track**: RefSeq All — showing the CYP2E1 transcript with exons (solid blue blocks) connected by introns (thin lines with directional arrows)
-- **Strand**: + (plus/forward strand — arrows point left to right)
-- **Accession shown**: OC105378575
-- **Gene label**: CYP2E1 is visible at the centre of the view
+## Section 1: IGV Browser Visualisation (Screenshot_LCT_IGV.png)
 
-## Task 2 — List of Transcripts (Notebook Cell 4)
+The locus was visualised in the Integrative Genomics Viewer (IGV) on the human hg38 reference genome assembly. 
+- **Chromosome Locus:** `chr2`
+- **Genomic Boundaries:** `chr2:135,780,000 – 135,845,000`
+- **Gene Strand Orientation:** Negative/reverse strand (directional arrow indicators point right to left)
+- **Visual Features:** RefSeq All gene annotation shows the exon-intron structure of LCT (exons are shown as vertical blocks, linked by horizontal lines showing splicing direction).
 
-Fetched using `transcripts(edb, filter = ~ gene_name == "CYP2E1")` from ensembldb.
+---
 
-**Total transcripts: 10**
+## Section 2: Splice Variants / Transcript Summary (Notebook Cell 4)
 
-| # | Transcript ID |
-|----|---------------|
-| 1 | ENST00000463117 |
-| 2 | ENST00000541261 |
-| 3 | ENST00000252945 |
-| 4 | ENST00000477500 |
-| 5 | ENST00000418356 |
-| 6 | ENST00000421586 |
-| 7 | ENST00000541080 |
-| 8 | ENST00000480558 |
-| 9 | ENST00000368520 |
-| 10 | ENST00000469258 |
+Queried via `transcripts()` function from the Ensembl database using R. LCT has exactly two annotated splice variants:
 
-## Task 3 — List of Proteins (Notebook Cell 5)
+1. **ENST00000264162** (Primary protein-coding transcript / MANE Select)
+2. **ENST00000452974** (Annotated as nonsense-mediated decay, but contains a translated protein sequence)
 
-Fetched using `proteins(edb, filter = ~ gene_name == "CYP2E1")` from ensembldb.
+---
 
-Only transcripts with a valid CDS produce a protein — non-coding transcripts are automatically excluded.
+## Section 3: Protein Products (Notebook Cell 5)
 
-**Total proteins: 6**
+Queried via `proteins()` from the database. Two transcripts translate to annotated proteins:
 
-| # | Protein ID | Transcript ID | CDS OK | Protein Length |
-|----|-----------|---|--------|----------------|
-| 1 | ENSP00000440689 | ENST00000463117 | TRUE | 493 aa |
-| 2 | ENSP00000437799 | ENST00000541261 | FALSE* | 86 aa |
-| 3 | ENSP00000252945 | ENST00000252945 | TRUE | 493 aa (canonical) |
-| 4 | ENSP00000397299 | ENST00000477500 | TRUE | 493 aa |
-| 5 | ENSP00000413902 | ENST00000418356 | FALSE* | 248 aa |
-| 6 | ENSP00000421863 | ENST00000421586 | FALSE* | 246 aa |
+| # | Protein ID | Parent Transcript | Sequence Length | CDS Integrity |
+| :-: | :--- | :--- | :-: | :--- |
+| 1 | `ENSP00000264162` | `ENST00000264162` | 1,927 aa | **OK (TRUE)** - Length matches standard CDS |
+| 2 | `ENSP00000391231` | `ENST00000452974` | 1,003 aa | **OK (TRUE)** - Length matches standard CDS |
 
-**Note**: `cds_ok = FALSE` means `proteinToGenome()` could not verify a CDS length match for that protein. Coordinates are still returned but should be interpreted with caution. A warning was printed in the notebook.
+---
 
-## Task 4 — Protein-to-Genome Map (CYP2E1_protein_to_genome_map.tsv)
+## Section 4: Translation-to-Genomic Coordinate Mapping (LCT_protein_to_genome_map.tsv)
 
-Generated using `proteinToGenome()` from ensembldb. Each row represents one exonic coding block where amino acid positions map to genomic coordinates.
+Genomic segments encoding LCT proteins were resolved using `proteinToGenome()` in R.
+- **Output Format:** Tab-separated values (TSV)
+- **Total Mapped Rows:** 23 exonic coding blocks (excluding header)
+- **Physical Extent:** `chr2:135,788,327 – 135,837,169` (reverse strand)
 
-### File Details
+### TSV File Schema Description
 
-| Property | Value |
-|----------|-------|
-| Format | Tab-separated (.tsv) |
-| Total rows | 37 (excluding header) |
-| Total proteins mapped | 6 |
-| Genome build | GRCh38 |
-| Chromosome | 10 |
-| Strand | + |
-| Genomic span | chr10:133,527,396 – 133,538,961 |
+*   `seqnames`: Chromosome name (2 for all rows)
+*   `start`: Genomic start coordinate (GRCh38, 1-based, inclusive, smaller value)
+*   `end`: Genomic end coordinate (GRCh38, 1-based, inclusive, larger value)
+*   `width`: Genomic width of the coding block (bp)
+*   `strand`: Strand direction (`-` for LCT)
+*   `protein_id`: Ensembl protein identifier
+*   `tx_id`: Parent transcript identifier
+*   `exon_id`: Ensembl exon identifier
+*   `exon_rank`: Position of the exon in the transcript (1-based, N-terminus to C-terminus direction)
+*   `cds_ok`: Validation status (TRUE for both as lengths match)
+*   `protein_start`: Mapping start coordinate relative to protein (1 for full sequence)
+*   `protein_end`: Mapping end coordinate relative to protein (1927 or 1003)
 
-### Column Descriptions
+### Mapped Segments breakdown:
+- **ENSP00000264162:** Mapped across 17 coding exons (total coding length = 5,781 bp / 1,927 aa).
+- **ENSP00000391231:** Mapped across 6 coding exons (total coding length = 3,009 bp / 1,003 aa).
 
-| Column | Description |
-|--------|-------------|
-| seqnames | Chromosome (10 for all CYP2E1 entries) |
-| start | Genomic start coordinate of the exonic block (GRCh38) |
-| end | Genomic end coordinate of the exonic block (GRCh38) |
-| width | Length of the block in base pairs |
-| strand | Strand orientation (+ for all CYP2E1) |
-| protein_id | Ensembl protein identifier |
-| tx_id | Ensembl transcript identifier |
-| exon_id | Exon identifier |
-| exon_rank | Rank of the exon within the transcript |
-| seq_name | Chromosome name |
-| protein_start | Start position in the protein (amino acid) |
-| protein_end | End position in the protein (amino acid) |
+---
 
-### Exonic Blocks per Protein
+## Instructions for Re-running the Pipeline
 
-| Protein ID | Transcript ID | CDS OK | Exonic Blocks | Protein Length |
-|-----------|---------------|--------|----------------|----------------|
-| ENSP00000440689 | ENST00000463117 | TRUE | 9 | 493 aa |
-| ENSP00000437799 | ENST00000541261 | FALSE | 2 | 86 aa |
-| ENSP00000252945 | ENST00000252945 | TRUE | 9 | 493 aa |
-| ENSP00000397299 | ENST00000477500 | TRUE | 9 | 493 aa |
-| ENSP00000413902 | ENST00000418356 | FALSE | 8 | 248 aa |
-| ENSP00000421863 | ENST00000421586 | FALSE | 8 | 246 aa |
+1. Upload the `LCT_gene_assignment.ipynb` notebook to a Google Colab notebook environment with an R kernel.
+2. Execute cells sequentially.
+3. The R script will create `/content/lct_mapping/LCT_protein_to_genome_map.tsv`.
+4. Download the generated TSV file from the Colab file tree (left panel).
 
-## How to Re-run the Notebook
-
-1. Open `CYP2E1_gene_assignment.ipynb` in Google Colab with an R kernel
-2. Run all cells in order (Cell 1 through Cell 7)
-3. The TSV output is saved to `/content/compbioass/CYP2E1_protein_to_genome_map.tsv`
-4. Download via the Colab file browser (left panel → Files)
-
-## Dependencies (auto-installed in Cell 1)
-
+### Ensembl Configuration and Database version:
 ```r
-BiocManager::install("ensembldb")
-BiocManager::install("AnnotationHub")
-
-# Ensembl database loaded via:
-ah  <- AnnotationHub()
-edb <- ah[["AH119325"]]   # Ensembl 109, GRCh38
+hub <- AnnotationHub()
+ensembl_db <- hub[["AH119325"]] # Ensembl 109, human assembly GRCh38
 ```
 
-## Key Notes
-
-- The two proteins with `cds_ok = TRUE` (ENSP00000440689 and ENSP00000252945) are the most reliable mappings — both are 493 amino acids, matching the canonical CYP2E1 protein.
-- The four proteins with `cds_ok = FALSE` are likely minor isoforms or truncated variants; their genomic coordinates are approximate.
-- CYP2E1 is on the plus (+) strand of chromosome 10, confirmed in both the IGV screenshot and the TSV file.
-- The notebook title says "ALDH2" in the markdown cell — this is a copy artifact from a classmate's notebook; all code and output is correctly for CYP2E1.
-
 ## References
-
-- [ensembldb coordinate mapping vignette](https://www.bioconductor.org/packages/release/bioc/vignettes/ensembldb/inst/doc/coordinate-mapping.html)
-- [Ensembl gene page](https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=ENSG00000130649)
-- [IGV download](https://software.broadinstitute.org/software/igv/download)
+- [ensembldb Bioconductor Manual](https://www.bioconductor.org/packages/release/bioc/vignettes/ensembldb/inst/doc/coordinate-mapping.html)
+- [Ensembl LCT Gene Entry](https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=ENSG00000115850)
+- [UCSC Genome Browser LCT Locus](https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=chr2:135,787,850-135,837,184)
